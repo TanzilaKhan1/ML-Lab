@@ -17,12 +17,14 @@ accuracy at 92.4%.
 | fig04_pr_curves.png | precision–recall curves (test) |
 | fig05_confusion_matrices.png | confusion matrix grid (test, balanced) |
 | fig06_tradeoff.png | accuracy↔recall trade-off with the 3 operating modes |
-| fig07_train_val_test_error.png | **train / val / test error** per model |
-| fig08_generalization_gap.png | train vs test accuracy (overfitting gap) |
+| fig07_train_val_test_error.png | Archived train / validation / test error plot; train is augmented while held-out splits are original |
+| fig08_generalization_gap.png | Archived train / test accuracy comparison; excluded from the manuscript because the split distributions differ |
 | fig09_metric_heatmap.png | full metric heatmap (test) |
 | fig10_results_table.png | rendered results table |
 | fig11_operating_modes.png | ensemble balanced / high-recall / max-recall |
 | fig12_per_class_recall.png | safe vs unsafe recall per model |
+
+The transfer-learning diagram in the manuscript is drawn in TikZ so that every pretrained stage is shown as trainable after warm-up.
 
 ## Tables (`tables/`)
 - `table_models_test.{md,csv}` — all test metrics

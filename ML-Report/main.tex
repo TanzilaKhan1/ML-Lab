@@ -7,6 +7,8 @@
 \usepackage{tabularx}
 \usepackage{xurl}
 \usepackage{pgfplots}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 \usepackage{placeins}
 \usepackage{needspace}
 \usepackage{caption}
@@ -72,7 +74,7 @@ The main contributions are as follows:
     \item A localized safe/unsafe public transport image dataset containing Dhaka bus and leguna scenes.
     \item A complete machine-learning pipeline for unsafe hanging-travel detection.
     \item A comparison of HOG-based classical machine-learning models and deep convolutional models.
-    \item An evaluation using standard classification metrics, including accuracy, unsafe-class recall, ROC and precision--recall curves, and AUC, together with a train/validation/test generalization analysis.
+    \item An evaluation using standard classification metrics, including accuracy, unsafe-class recall, ROC and precision--recall curves, and AUC.
 \end{itemize}
 
 \section{Related Work}
@@ -151,9 +153,9 @@ Manual annotation assigned each retained image to one of two classes: negative f
 \end{figure}
 
 \subsection{Data Augmentation}
-The source images were EXIF-orientation-corrected, converted to RGB, resized so the shorter side was 512 pixels, center-cropped to $512\times512$, and written as PNG before splitting. The repository stores raw images and annotations in Cloudflare R2; the available records do not document the original acquisition procedure or collection period. Only the 365 training originals were augmented offline, producing 2,365 copies and 2,730 training images with 1,330 safe and 1,400 unsafe samples; validation and test remain 79 unaugmented originals each (41 safe and 38 unsafe). Offline augmentation used the implemented Albumentations pipeline: horizontal flip ($p=0.50$); one of affine transformation (scale 0.90--1.12, translation up to 8\%, rotation $\pm15^\circ$, shear $\pm8^\circ$), perspective distortion (scale 0.02--0.08), or random-resized crop (scale 0.78--1.00, aspect ratio 0.8--1.25) with $p=0.90$; brightness/contrast, gamma (70--140), or color jitter with $p=0.85$; hue--saturation--value, RGB shift, or CLAHE with $p=0.55$; sharpening or embossing ($p=0.20$); blur ($p=0.30$); noise ($p=0.30$); compression or downscaling ($p=0.25$); shadow, fog, or sun flare ($p=0.15$); coarse dropout ($p=0.30$); and grayscale ($p=0.05$). Thus, offline transforms are applied after splitting and only to training originals. The public implementation gives the exhaustive transform parameterization.
+The source images were EXIF-orientation-corrected, converted to RGB, resized so the shorter side was 512 pixels, center-cropped to $512\times512$, and written as PNG before splitting. Both this standardization and deep-model evaluation crop image borders; the latter resizes to 1.15 times the model input and then center-crops. Since unsafe behavior can occur at the vehicle doorway or frame edge, either crop can remove relevant evidence in off-center scenes. No uncropped or letterboxed evaluation was run, so the reported metrics do not quantify this sensitivity. The repository stores raw images and annotations in Cloudflare R2; the available records do not document the original acquisition procedure or collection period. Only the 365 training originals were augmented offline, producing 2,365 copies and 2,730 training images with 1,330 safe and 1,400 unsafe samples; validation and test remain 79 unaugmented originals each (41 safe and 38 unsafe). Offline augmentation used the implemented Albumentations pipeline: horizontal flip ($p=0.50$); one of affine transformation (scale 0.90--1.12, translation up to 8\%, rotation $\pm15^\circ$, shear $\pm8^\circ$), perspective distortion (scale 0.02--0.08), or random-resized crop (scale 0.78--1.00, aspect ratio 0.8--1.25) with $p=0.90$; brightness/contrast, gamma (70--140), or color jitter with $p=0.85$; hue--saturation--value, RGB shift, or CLAHE with $p=0.55$; sharpening or embossing ($p=0.20$); blur ($p=0.30$); noise ($p=0.30$); compression or downscaling ($p=0.25$); shadow, fog, or sun flare ($p=0.15$); coarse dropout ($p=0.30$); and grayscale ($p=0.05$). Thus, offline transforms are applied after splitting and only to training originals. The public implementation gives the exhaustive transform parameterization.
 
-During deep-model training, the online pipeline applies random-resized crop (scale 0.8--1.0, ratio 0.8--1.25), horizontal flip, $\pm10^\circ$ rotation, RandAugment (two operations, magnitude 7), ColorJitter (0.25, 0.25, 0.25, 0.05), tensor conversion, ImageNet normalization, and random erasing ($p=0.25$, scale 0.02--0.12). Evaluation preprocessing uses resize to 1.15 times the model input followed by center crop and ImageNet normalization. Test-time augmentation averages the original and horizontally flipped evaluation predictions for deep models. Weighted random sampling and class-weighted cross-entropy or focal loss are training controls, not image transforms. These transformations simulate common roadside imaging variation while preserving the class label \cite{shorten2019augmentation}.
+During deep-model training, the online pipeline applies random-resized crop (scale 0.8--1.0, ratio 0.8--1.25), horizontal flip, $\pm10^\circ$ rotation, RandAugment (two operations, magnitude 7), ColorJitter (0.25, 0.25, 0.25, 0.05), tensor conversion, ImageNet normalization, and random erasing ($p=0.25$, scale 0.02--0.12). These online crops and erasing are applied to images that may already be offline augmented with random crops and coarse dropout. The transforms are not conditioned on annotation boxes, so they can remove or obscure the only unsafe passenger. The reported training pipeline therefore assumes label preservation without verifying that the unsafe cue remains visible in every transformed sample. Evaluation preprocessing uses resize to 1.15 times the model input followed by center crop and ImageNet normalization. Test-time augmentation averages the original and horizontally flipped evaluation predictions for deep models. Weighted random sampling and class-weighted cross-entropy or focal loss are training controls, not image transforms. These transformations simulate common roadside imaging variation, but their effect on cue visibility was not measured \cite{shorten2019augmentation}.
 
 All images were standardized before model-specific processing. The standardized preprocessing and model input settings are summarized in Table~\ref{tab:model_config}. The dataset is available through \href{https://data.mendeley.com/datasets/24n4zpdt69/1}{Mendeley Data}.
 
@@ -164,7 +166,7 @@ The dataset is used only for academic safety-monitoring research. Images may con
 The proposed method is a binary image-classification pipeline for public transport safety assessment. The workflow consists of dataset preparation, preprocessing, feature extraction or model-specific input preparation, model training, and evaluation. HOG-based classical models receive handcrafted gradient features, while deep neural models learn directly from image tensors. Implementation settings are summarized in Table~\ref{tab:model_config}.
 
 \subsection{Pipeline Overview}
-The pipeline begins with Dhaka bus and leguna image collection, followed by cleaning, annotation, augmentation, and standardization. Classical machine-learning models use HOG feature vectors extracted from grayscale inputs, whereas CNN and transfer-learning models receive RGB tensors. All models are evaluated on the same held-out split using standard classification metrics.
+The pipeline begins with Dhaka bus and leguna image collection, followed by cleaning, annotation, augmentation, and standardization. Classical machine-learning models use HOG feature vectors extracted from grayscale inputs, whereas CNN and transfer-learning models receive RGB tensors. All models are evaluated on the same held-out split using standard classification metrics. Because HOG uses grayscale $128\times128$ images, the scratch CNN uses RGB $128\times128$, and transfer models use RGB $224\times224$, this is a comparison of complete pipelines rather than a controlled comparison of feature representations.
 
 \subsection{Training and Inference Procedure}
 The complete retraining procedure is summarized below so that data preparation, model fitting, and deployment decisions are defined within the methodology.
@@ -174,7 +176,7 @@ The complete retraining procedure is summarized below so that data preparation, 
     \item \textbf{Train-only augmentation:} Apply offline augmentation only to the 365 training originals, avoiding augmentation leakage and producing 2,730 training images. Keep the 79-image validation and 79-image test partitions unaugmented.
     \item \textbf{Model-specific preparation:} Extract standardized HOG features followed by PCA for classical models. Supply normalized RGB tensors to the scratch CNN and ImageNet-pretrained transfer-learning models.
     \item \textbf{Model training:} Train Logistic Regression, Gaussian Naive Bayes, SVM, and the scratch CNN as baselines. For each pretrained backbone, train the new head alone for the configured warm-up, then unfreeze the entire backbone and continue fine-tuning with discriminative learning rates. Use weighted sampling and the configured weighted cross-entropy or focal loss.
-    \item \textbf{Validation and ensembling:} Tune balanced, high-recall (at least 95\% validation unsafe recall), and max-recall (100\% validation unsafe recall) thresholds on validation predictions. The final model-selection procedure fixes the final ensemble as the probability average of ResNet50 and ConvNeXt-Tiny; this choice and all thresholds are made before test evaluation.
+    \item \textbf{Validation and ensembling:} Select the balanced threshold by maximizing validation balanced accuracy on a fixed 0.005-spaced grid from 0.05 to 0.95, breaking ties by higher unsafe recall; select the high-recall threshold as the largest threshold on a 0.005-spaced grid that retains at least 95\% validation unsafe recall; and set the max-recall threshold to the minimum positive-class validation score. The evaluated ensemble is a fixed probability average of ResNet50 and ConvNeXt-Tiny; the test set was not used to form it. The held-out results do not establish that it is preferable to a single model.
     \item \textbf{Test-time inference:} Apply horizontal-flip test-time augmentation to the deep models, average the resulting probabilities, select the configured operating threshold, and evaluate once on the untouched test set.
 \end{enumerate}
 
@@ -232,17 +234,35 @@ The deep models process RGB images directly and learn spatial features from the 
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.98\linewidth,height=0.45\textheight,keepaspectratio]{images/arch_resnet.png}
-    \caption{Two-phase transfer-learning scheme, illustrated with ResNet18. The ImageNet-pretrained backbone is frozen during head-only warm-up; after warm-up, all backbone parameters are unfrozen and fine-tuned with a lower learning rate than the new classifier head. ResNet50, EfficientNet-B0, and ConvNeXt-Tiny follow the same procedure at a $224\times224$ input resolution.}
+    \begin{tikzpicture}[
+        block/.style={draw=black, thick, rounded corners=1pt, align=center,
+                      minimum width=0.72\linewidth, minimum height=6mm, inner sep=3pt},
+        arr/.style={-{Latex[length=2mm]}, thick},
+        node distance=1.4mm]
+        \node[align=center, font=\small\bfseries] (phase) {Phase 1: train classifier head only; backbone frozen};
+        \node[block, fill=blue!12, below=2mm of phase] (input) {Input $3\times224\times224$};
+        \node[block, fill=orange!28, below=of input] (stem) {Pretrained stem: convolution, normalization, pooling};
+        \node[block, fill=orange!28, below=of stem] (l1) {Pretrained Layer 1};
+        \node[block, fill=orange!28, below=of l1] (l2) {Pretrained Layer 2};
+        \node[block, fill=orange!28, below=of l2] (l3) {Pretrained Layer 3};
+        \node[block, fill=orange!28, below=of l3] (l4) {Pretrained Layer 4};
+        \node[block, fill=green!20, below=of l4] (pool) {Global average pooling};
+        \node[block, fill=magenta!12, below=of pool] (head) {New classifier head};
+        \node[block, fill=blue!12, below=of head] (out) {Safe / unsafe probabilities};
+        \foreach \a/\b in {input/stem,stem/l1,l1/l2,l2/l3,l3/l4,l4/pool,pool/head,head/out}
+            \draw[arr] (\a) -- (\b);
+        \node[align=center, font=\small\bfseries, below=2mm of out] {Phase 2: unfreeze and fine-tune the entire backbone};
+    \end{tikzpicture}
+    \caption{Two-phase transfer-learning scheme, illustrated with ResNet18. All orange nodes denote pretrained backbone stages: every stage is frozen during the head-only warm-up, then unfrozen and fine-tuned with a lower learning rate than the new classifier head. ResNet50, EfficientNet-B0, and ConvNeXt-Tiny follow the same procedure.}
     \label{fig:arch_resnet}
 \end{figure}
 
 \section{Experimental Setup}
 \subsection{Split Protocol}
-The data split followed a four-way stratified protocol over vehicle type and class, producing 70/15/15 training, validation, and test partitions. This ensures that bus-safe, bus-unsafe, leguna-safe, and leguna-unsafe samples occur in both validation and test sets. Augmentation was applied only after splitting and only to training originals. Thresholds were tuned on validation predictions, while the 79-image test set remained untouched until final evaluation. The final model-selection procedure fixes ResNet50 and ConvNeXt-Tiny as ensemble members and derives the balanced, high-recall, and max-recall thresholds from validation predictions before test scoring; the test set was not used for threshold tuning or ensemble construction. The full nine-model test table is reported for transparency.
+The data split followed a four-way stratified protocol over vehicle type and class, producing 70/15/15 training, validation, and test partitions. This ensures that bus-safe, bus-unsafe, leguna-safe, and leguna-unsafe samples occur in both validation and test sets. Augmentation was applied only after splitting and only to training originals. Thresholds were tuned on validation predictions, while the 79-image test set remained untouched until final evaluation. The evaluated ensemble averages ResNet50 and ConvNeXt-Tiny, with thresholds derived from validation predictions. The two validation threshold grids differ slightly in their starting point, but both use 0.005 increments. Validation recall is a non-increasing step function of threshold; in this run, both the 0.170 balanced threshold and the 0.175 high-recall threshold achieve 100\% validation unsafe recall, so they lie on the same recall plateau. The max-recall threshold is the minimum unsafe validation score (0.175464). All thresholds and ensemble members were fixed before test scoring. The test results do not demonstrate an ensemble advantage over ResNet50. The full nine-model test table is reported for transparency.
 
 \subsection{Model Configuration}
-The experiments were implemented in Python using scikit-learn for the classical pipelines \cite{pedregosa2011sklearn}, PyTorch for the neural model \cite{paszke2019pytorch}, and scikit-image for image processing \cite{vanderwalt2014skimage}. The training script records the seeds for each candidate run; model and preprocessing settings are consolidated in Table~\ref{tab:model_config}.
+The experiments were implemented in Python using scikit-learn for the classical pipelines \cite{pedregosa2011sklearn}, PyTorch for the neural model \cite{paszke2019pytorch}, and scikit-image for image processing \cite{vanderwalt2014skimage}. The training source lists candidate configurations and seeds, but the saved checkpoints and results do not identify which candidate produced each reported deep-model checkpoint or record its winning loss, learning rates, batch size, epoch count, and seed. The common protocol and candidate ranges are summarized in Table~\ref{tab:model_config}; exact model-specific winning configurations cannot be independently reproduced from the available artifacts.
 
 \begin{table}[!htbp]
 \centering
@@ -266,13 +286,13 @@ EfficientNet-B0 & RGB $224\times224$ & ImageNet V1; two-phase full-backbone fine
 ResNet50 & RGB $224\times224$ & ImageNet V2; two-phase full-backbone fine-tuning; hflip TTA. \\
 ConvNeXt-Tiny & RGB $224\times224$ & ImageNet V1; two-phase full-backbone fine-tuning; hflip TTA. \\
 Ensemble & RGB $224\times224$ & Probability-level average of ResNet50 and ConvNeXt-Tiny, with balanced, high-recall, and max-recall thresholds tuned on validation. \\
-Deep-model training & RGB tensors & Common protocol and recorded candidate-run settings are documented below; the checkpoint-selection rule is highest validation balanced accuracy, but the exact winning configuration is not recoverable from the saved artifacts. \\
+Deep-model training & RGB tensors & Within each run, save the epoch with highest validation balanced accuracy at threshold 0.5 without TTA; select candidate runs by threshold-tuned validation balanced accuracy. Historical winning configurations are not mapped to the saved checkpoints. \\
 Evaluation protocol & \shortstack[l]{Train/\\validation/test} & Four-way stratified 70/15/15 split; 365 training originals expanded to 2,730 train images, with 79 unaugmented validation and 79 untouched test images. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The final protocol used ImageNet-pretrained transfer backbones with a head-only warm-up followed by full-backbone fine-tuning, AdamW, cosine annealing, weighted sampling, horizontal-flip TTA, and checkpoint selection by validation balanced accuracy. The training records document candidate configurations, including batch sizes of 24 or 32, 45--70 total epochs, 5 or 6 warm-up epochs, model-specific learning rates and weight decay, dropout, label smoothing, and focal-loss alternatives.
+Within each training run, epochs were selected by validation balanced accuracy at the fixed 0.5 threshold without TTA. Candidate configurations were then compared by balanced accuracy after validation threshold tuning. The source defines candidates with batch sizes of 24 or 32, 45--70 epochs, 5 or 6 warm-up epochs, model-specific learning rates and weight decay, dropout, label smoothing, and either weighted cross-entropy or focal loss. The historical artifacts do not record the selected candidate next to each evaluated checkpoint, which limits exact reproduction of the reported deep-model benchmark.
 
 For HOG-based models, preprocessing and dimensionality-reduction steps were fitted on the training data and then applied to validation and test data. Deep models used normalized RGB image tensors rather than HOG descriptors.
 
@@ -367,11 +387,11 @@ AUC values are reported in Table~\ref{tab:test_results}. Figure~\ref{fig:paper_r
 \end{figure}
 
 \subsection{Error Analysis}
-False negatives are the most safety-critical error type because they correspond to unsafe/risky hanging-travel cases predicted as safe/normal. At the balanced operating point, the ensemble detects 94.7\% of unsafe test images, missing only 2 of 38 unsafe test images. The balanced, high-recall, and max-recall thresholds are respectively 0.170, 0.175, and 0.175, all tuned on validation; they happen to produce the same rounded test result. Table~\ref{tab:operating_modes} lists the three modes, and Figure~\ref{fig:operating_analysis} shows the threshold trade-off.
+False negatives are the most safety-critical error type because they correspond to unsafe/risky hanging-travel cases predicted as safe/normal. At the balanced operating point, the ensemble detects 94.7\% of unsafe test images, missing only 2 of 38 unsafe test images. The balanced, high-recall, and max-recall thresholds are respectively 0.170, 0.175, and 0.175464 (displayed as 0.175), all selected on validation. Validation recall is piecewise constant in the threshold; the higher high-recall threshold falls on a plateau and does not increase recall over the balanced setting. The three thresholds also produce the same rounded test result. Table~\ref{tab:operating_modes} lists the three modes, and Figure~\ref{fig:operating_analysis} shows the threshold trade-off.
 
 \begin{table}[!htbp]
 \centering
-\caption{Selectable operating points for the deployed ensemble. All thresholds are tuned on validation; the displayed test metrics are evaluated afterward.}
+\caption{Selectable operating points for the evaluated ensemble. All thresholds are tuned on validation; the displayed test metrics are evaluated afterward.}
 \label{tab:operating_modes}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -401,59 +421,36 @@ The retrained ensemble provides a strong, recall-oriented balanced operating poi
 
 Among individual deep models, ResNet50 leads on accuracy (92.4\%) with balanced 92.1\% unsafe precision and recall, while EfficientNet-B0 reaches the highest unsafe recall (97.4\%) and the top ROC-AUC (0.979). Among classical models, SVM remains the strongest HOG baseline, reaching 87.3\% accuracy, 89.5\% unsafe recall, and 0.952 AUC.
 
-The deployed configuration uses the ResNet50--ConvNeXt ensemble because the final model-selection procedure fixes these two architecturally different transfer backbones before test evaluation and averages their unsafe-class probabilities. This is consistent with the safety-oriented objective of prioritizing unsafe recall while retaining acceptable discrimination. On the test set, the ensemble reaches 94.7\% unsafe recall, compared with ResNet50's 92.1\%; EfficientNet-B0 reaches 97.4\% unsafe recall but has lower balanced accuracy (83.5\%). These test-set comparisons are descriptive and were not used to select the ensemble.
+The ResNet50--ConvNeXt ensemble is included as a fixed model comparison; we do not claim that it is superior for deployment. On this test set it detects one more unsafe case than ResNet50 (36 versus 35 of 38), while producing six additional false positives (9 versus 3 of 41 safe images). ResNet50 also has higher accuracy (92.4\% versus 86.1\%), specificity (92.7\% versus 78.0\%), and MCC (0.848 versus 0.734). These held-out results do not support a clear practical advantage for the ensemble; choosing between models requires an independent validation protocol and an explicit false-alarm cost.
 
-Gaussian Naive Bayes underperforms because its conditional-independence assumption is poorly matched to HOG descriptors. Neighboring gradient bins and block-normalized features are correlated by construction, so treating them as independent weakens the model's ability to distinguish visually similar safe/normal and unsafe/risky scenes.
+Gaussian Naive Bayes underperforms on the standardized, PCA-reduced HOG representation. PCA removes global linear covariance in the fitted training feature space, but it does not guarantee class-conditional independence or Gaussian feature distributions. The observed result may therefore reflect class-conditional dependence, non-Gaussian marginals, or sensitivity to low-variance components; the present experiments do not identify which mechanism dominates.
 
-The train-to-test gaps in Table~\ref{tab:generalization} range from 6.7 to 16.5 percentage points. Logistic Regression has the smallest gap, while ConvNeXt-Tiny has the largest. These current-run gaps show that performance differs between the training and held-out partitions; they do not, by themselves, support a before-and-after claim about reduced overfitting. Figure~\ref{fig:generalization_analysis} visualizes the per-model train, validation, and test error and the train-to-test gap.
+We do not interpret differences between train and validation/test accuracy as a generalization gap: training accuracy was calculated on 2,730 offline-augmented images, while validation and test accuracy use 79 original images each. These inputs have different distributions, so the comparison would confound model fit with augmentation-induced distribution shift.
 
 For this application, false negatives are more consequential than ordinary classification errors because they correspond to missed risky travel conditions. Precision and overall accuracy remain relevant for reducing false alarms, but a safety-oriented monitoring system should prioritize reducing missed unsafe cases while maintaining acceptable discrimination across normal and risky scenes.
 
 \subsection{Limitations}
-The main limitation of this study is the limited number of unique source images. The updated dataset contains 523 labeled originals with 251 unsafe cases, which is still not enough to fully cover the diversity of vehicle layouts, camera viewpoints, passenger postures, weather, illumination, and traffic environments encountered in deployment. With only 79 test images, individual metrics carry wide uncertainty: a 95\% Wilson score interval on the ensemble's 86.1\% accuracy spans $[76.8, 92.0]\%$. A McNemar exact test finds no significant difference among the strongest models (for example, ResNet50 versus the ensemble gives $p = 0.125$ and ResNet50 versus ResNet18 gives $p = 1.0$), so these models are statistically indistinguishable on this test set, and the per-metric maxima in Table~\ref{tab:test_results} should be read as descriptive rather than as proof of a single definitively best model. Because nine models are compared on one split, the top scores are also subject to selection (``winner's-curse'') optimism, and the reported interval captures only test-set sampling noise, not train/validation-split or random-seed variability. Cross-validated or repeated-seed evaluation would tighten these estimates and is left to future work. Exact winning configurations for the reported deep models are not recoverable from the saved artifacts; Table~\ref{tab:model_config} therefore documents the common protocol and recorded candidate-run settings.
+The main limitation of this study is the limited number of unique source images. The updated dataset contains 523 labeled originals with 251 unsafe cases, which is still not enough to fully cover the diversity of vehicle layouts, camera viewpoints, passenger postures, weather, illumination, and traffic environments encountered in deployment. With only 79 test images, individual metrics carry wide uncertainty: a 95\% Wilson score interval on the ensemble's 86.1\% accuracy spans $[76.8, 92.0]\%$. A McNemar exact test finds no significant difference among the strongest models (for example, ResNet50 versus the ensemble gives $p = 0.125$ and ResNet50 versus ResNet18 gives $p = 1.0$), so these models are statistically indistinguishable on this test set, and the per-metric maxima in Table~\ref{tab:test_results} should be read as descriptive rather than as proof of a single definitively best model. Because nine models are compared on one split, the top scores are also subject to selection (``winner's-curse'') optimism, and the reported interval captures only test-set sampling noise, not train/validation-split or random-seed variability. Cross-validated or repeated-seed evaluation would tighten these estimates and is left to future work. The winning deep-model candidate configurations are not recoverable from the saved artifacts; Table~\ref{tab:model_config} therefore distinguishes the documented selection procedure from the missing run-to-checkpoint mapping.
+
+The annotation record supports the image-level rule (positive when at least one box is labeled unsafe), but it does not document the number of annotators, inter-annotator agreement, or a detailed decision rule separating a person standing within an open doorway from a person hanging beyond the vehicle exterior. Those parts of the annotation protocol cannot be independently assessed from the available records. A separate internal note gives a broad agreement range but provides no study-specific duplicate labels or calculation, so we do not report it as a measured statistic. Future labeling should define this boundary, use independent annotators, and report agreement.
 
 The neural models also depend on training-time augmentation to increase effective sample diversity. Augmentation makes the models less sensitive to controlled transformations, but it does not replace additional real images containing natural occlusion, motion blur, dense crowding, and non-standard bus or leguna structures. These factors can make unsafe/risky positive cases difficult to distinguish from visually cluttered safe/normal scenes. In addition, the split code stratifies by vehicle type and class but does not group by scene, event, or near-duplicate identity; residual dependence across partitions therefore cannot be ruled out from the repository evidence.
 
+The current comparison also changes input information across model families: HOG uses grayscale 128-pixel images, the scratch CNN uses RGB at 128 pixels, and transfer models use RGB at 224 pixels. The table therefore compares end-to-end configurations and cannot attribute differences solely to feature representation.
+
+The classical SVM grid search used ordinary five-fold cross-validation over the offline-augmented training set. The augmented copies were not grouped with their source images, so variants from one original could occur in different folds. This can make cross-validation scores optimistic and affect hyperparameter selection. The reported held-out test scores remain based on a separate original-image partition, but the SVM tuning procedure should be treated as exploratory; source-grouped cross-validation is required for a corrected fit.
+
+The combined offline and online crop, dropout, and erasing pipeline is not box-aware. It can crop out or obscure the passenger that justifies an unsafe label, and the training code does not measure how often this occurs. This is a potential source of label noise. In addition, center-crop preprocessing can remove edge-of-frame evidence. A follow-up evaluation should compare full-frame-preserving preprocessing and annotation-aware augmentation before claiming robust edge-case performance.
+
 The current system is limited to image-level binary classification. It does not localize hanging passengers, estimate crowd density, track passengers across frames, or evaluate performance on large-scale real-time video streams. Roadside transport images may also include identifiable people, license plates, and location cues, so deployment would require anonymization and data-governance safeguards. The method should therefore be interpreted as a baseline for visual safety classification rather than an operational monitoring system.
 
-\begin{figure}[!htbp]
-\centering
-\captionof{table}{Train, Validation, and Test Generalization}
-\label{tab:generalization}
-\footnotesize
-\setlength{\tabcolsep}{2pt}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lccccccc}
-\toprule
-\textbf{Model} & \textbf{Train Acc.} & \textbf{Train Err.} & \textbf{Val Acc.} & \textbf{Val Err.} & \textbf{Test Acc.} & \textbf{Test Err.} & \textbf{Test R} \\
-\midrule
-Ensemble & 0.999 & 0.001 & 0.962 & 0.038 & 0.861 & 0.139 & 0.947 \\
-ResNet50 & 0.997 & 0.003 & 0.962 & 0.038 & 0.924 & 0.076 & 0.921 \\
-ConvNeXt-Tiny & 1.000 & 0.000 & 0.962 & 0.038 & 0.835 & 0.165 & 0.947 \\
-EfficientNet-B0 & 0.989 & 0.011 & 0.937 & 0.063 & 0.835 & 0.165 & 0.974 \\
-ResNet18 & 0.996 & 0.004 & 0.949 & 0.051 & 0.911 & 0.089 & 0.921 \\
-CNN & 0.962 & 0.038 & 0.937 & 0.063 & 0.861 & 0.139 & 0.868 \\
-SVM (RBF) & 0.999 & 0.001 & 0.861 & 0.139 & 0.873 & 0.127 & 0.895 \\
-Logistic Regression & 0.877 & 0.123 & 0.772 & 0.228 & 0.810 & 0.190 & 0.816 \\
-Naive Bayes & 0.832 & 0.168 & 0.810 & 0.190 & 0.734 & 0.266 & 0.737 \\
-\bottomrule
-\end{tabular}}
-\par\medskip
-\subfloat[Train, validation, and test error.\label{fig:generalization_error}]{%
-    \includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{images/figures/fig07_train_val_test_error.png}}
-\par\smallskip
-\subfloat[Train-to-test generalization gap.\label{fig:generalization_gap}]{%
-    \includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{images/figures/fig08_generalization_gap.png}}
-\captionsetup{type=figure}
-\caption{Generalization behavior of all nine models after retraining.}
-\label{fig:generalization_analysis}
-\end{figure}
+
 
 \FloatBarrier
 \section{Conclusion and Future Work}
 This paper developed a computer-vision and machine-learning pipeline for detecting unsafe hanging travel in Dhaka public transport. The task was formulated as binary image classification over safe/normal and unsafe/risky passenger conditions. A localized bus and leguna dataset was prepared through cleaning, annotation, preprocessing, and augmentation, with HOG features used for classical models and RGB inputs used for CNN-based classification.
 
-The updated result set compares classical models (Logistic Regression, Gaussian Naive Bayes, and SVM with an RBF kernel) with deep models (a CNN trained from scratch, ResNet18, EfficientNet-B0, ResNet50, ConvNeXt-Tiny, and a ResNet50--ConvNeXt ensemble). On the untouched test set, the deployed ensemble reaches a recall-oriented balanced result with 86.1\% accuracy, 94.7\% unsafe recall, and 0.970 ROC-AUC, while ResNet50 gives the highest single-model accuracy at 92.4\%. Because the retrained data is near-balanced, the balanced, high-recall, and max-recall thresholds coincide at the same 86.1\%-accuracy and 94.7\%-recall operating point rather than trading accuracy for a separate perfect-recall mode.
+The updated result set compares classical models (Logistic Regression, Gaussian Naive Bayes, and SVM with an RBF kernel) with deep models (a CNN trained from scratch, ResNet18, EfficientNet-B0, ResNet50, ConvNeXt-Tiny, and their reported ensemble). On the untouched test set, the ResNet50--ConvNeXt ensemble reaches 86.1\% accuracy, 94.7\% unsafe recall, and 0.970 ROC-AUC; ResNet50 reaches 92.4\% accuracy, 92.1\% unsafe recall, and 0.967 ROC-AUC. The ensemble detects one additional unsafe test case but produces six more false positives. These results do not establish an ensemble benefit or justify a deployment preference. At the reported threshold settings, all three ensemble operating points yield the same rounded test metrics; this is an empirical property of this test set, not evidence that the validation recall targets were identical.
 
 
 As a practical outcome of this work, we developed an online platform that classifies public-transport images as safe/normal or unsafe/risky. The project resources are publicly accessible through the \href{https://github.com/TanzilaKhan1/Detection-of-Hanging-Passengers/}{source-code repository}, \href{https://data.mendeley.com/datasets/24n4zpdt69/1}{Mendeley Data}, and the \href{https://ml-predictor-app.streamlit.app/}{deployed web platform}.

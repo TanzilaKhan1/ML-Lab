@@ -295,7 +295,7 @@ def fig_errors():
     ax.set_xticks(x); ax.set_xticklabels([SHORT[m] for m in names], rotation=20, ha="right")
     ax.set_ylabel("error rate  (1 − accuracy)"); ax.set_ylim(0, max(err["test"]) + 0.12)
     despine(ax); ax.legend()
-    suptitle(fig, "Generalization — Error by Split", "balanced operating point  ·  lower is better")
+    suptitle(fig, "Classification Error by Split", "train: offline-augmented images  ·  validation/test: original images")
     fig.tight_layout(rect=[0, 0, 1, 0.90]); fig.savefig(FIG / "fig07_train_val_test_error.png"); plt.close(fig)
     print("  fig07_train_val_test_error")
 
@@ -311,13 +311,10 @@ def fig_gap():
         ax.plot([te[i], tr[i]], [i, i], color="#CCCCCC", lw=3, zorder=1)
     ax.scatter(tr, y, s=90, color="#A6BDDB", label="train acc", zorder=3, edgecolor=INK, linewidth=0.6)
     ax.scatter(te, y, s=110, color=ACCENT, label="test acc", zorder=3, edgecolor="white", linewidth=0.8)
-    for i in range(len(names)):
-        ax.text((tr[i]+te[i])/2, i + 0.18, f"Δ{(tr[i]-te[i])*100:.0f}", ha="center", fontsize=8.4,
-                color=SUBINK)
     ax.set_yticks(y); ax.set_yticklabels([SHORT[m] for m in names])
     ax.set_xlim(0.5, 1.02); ax.set_xlabel("accuracy")
     despine(ax); ax.xaxis.grid(True); ax.yaxis.grid(False); ax.legend(loc="lower left")
-    suptitle(fig, "Overfitting View", "gap = train − test accuracy")
+    suptitle(fig, "Train and Test Accuracy", "train: offline-augmented  ·  test: original; not a like-for-like gap")
     fig.tight_layout(rect=[0, 0, 1, 0.90]); fig.savefig(FIG / "fig08_generalization_gap.png"); plt.close(fig)
     print("  fig08_generalization_gap")
 
@@ -483,8 +480,8 @@ Theme: warm publication palette. All numbers come from `model/outputs_final/metr
 | fig04_pr_curves.png | precision–recall curves (test) |
 | fig05_confusion_matrices.png | confusion matrix grid (test, balanced) |
 | fig06_tradeoff.png | accuracy↔recall trade-off with the 3 operating modes |
-| fig07_train_val_test_error.png | **train / val / test error** per model |
-| fig08_generalization_gap.png | train vs test accuracy (overfitting gap) |
+| fig07_train_val_test_error.png | train / validation / test error; training inputs are augmented, held-out inputs original |
+| fig08_generalization_gap.png | train / test accuracy on different input distributions; do not interpret as a generalization gap |
 | fig09_metric_heatmap.png | full metric heatmap (test) |
 | fig10_results_table.png | rendered results table |
 | fig11_operating_modes.png | ensemble balanced / high-recall / max-recall |

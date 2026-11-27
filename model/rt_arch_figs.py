@@ -127,15 +127,15 @@ def resnet():
     boxes = [
         {"text": "Input   3 × 224 × 224", "color": BLUE, "lines": 1},
         {"text": "Conv 7×7 stride 2  (3→64)\nBN · ReLU · MaxPool 3×3 stride 2  →  64 × 56 × 56",
-         "color": GREY, "lines": 2, "side": "frozen"},
+         "color": ORANGE, "lines": 2, "side": "trainable after warm-up"},
         {"text": "Layer 1: 2 × BasicBlock (64ch)\nresidual: x + Conv→Conv  →  64 × 56 × 56",
-         "color": GREY, "lines": 2, "side": "frozen"},
+         "color": ORANGE, "lines": 2, "side": "trainable after warm-up"},
         {"text": "Layer 2: 2 × BasicBlock (128ch, stride 2)  →  128 × 28 × 28",
-         "color": GREY, "lines": 1, "side": "frozen"},
+         "color": ORANGE, "lines": 1, "side": "trainable after warm-up"},
         {"text": "Layer 3: 2 × BasicBlock (256ch, stride 2)  →  256 × 14 × 14",
-         "color": GREY, "lines": 1, "side": "frozen"},
+         "color": ORANGE, "lines": 1, "side": "trainable after warm-up"},
         {"text": "Layer 4: 2 × BasicBlock (512ch, stride 2)  →  512 × 7 × 7",
-         "color": ORANGE, "lines": 1, "side": "unfreeze after warm-up (epoch 6+)"},
+         "color": ORANGE, "lines": 1, "side": "trainable after warm-up"},
         {"text": "Global average pool  →  512", "color": GREY, "lines": 1},
         {"text": "New head:\nDropout(0.4)  ·  Linear 512 → 2", "color": PINK, "lines": 2,
          "side": "trained from scratch"},
@@ -144,11 +144,11 @@ def resnet():
     fig, ax = plt.subplots(figsize=(11.4, 12.4))
     ax.set_xlim(0, 118); ax.set_ylim(0, 100); ax.axis("off")
     ax.text(43, 97, "Two-phase transfer learning  (ResNet18 shown)  —  "
-                    "about 11M parameters, ImageNet-pretrained",
+                    "head-only warm-up, then full-backbone fine-tuning",
             ha="center", va="center", fontsize=13.5, fontweight="bold")
     _vstack(ax, boxes, x_center=43, box_w=70, top=92, bottom=9)
     # legend
-    leg = [(GREY, "frozen (ImageNet weights)"), (ORANGE, "unfrozen after warm-up"),
+    leg = [(ORANGE, "pretrained backbone; trainable after warm-up"),
            (PINK, "new head (random init)")]
     lx = 6
     for col, lab in leg:

@@ -267,7 +267,7 @@ def train_run(name, cfg):
     pte, yte = probs(model, te, tta=True)
     val_m = metrics_at(pv, yv, t)
     test_m = metrics_at(pte, yte, t)
-    return dict(name=name, img=img, state=best_state, threshold=t,
+    return dict(name=name, img=img, state=best_state, threshold=t, config=dict(cfg),
                 val=val_m, test=test_m, val_probs=pv.tolist(), val_y=yv.tolist(),
                 test_probs=pte.tolist(), test_y=yte.tolist())
 
@@ -329,11 +329,19 @@ def main():
     summary = {}
     for name, r in all_best.items():
         ckpt = {"model": r["state"], "classes": du.CLASS_NAMES, "img_size": r["img"],
-                "backbone": name, "threshold": r["threshold"], "tta": True}
+                "backbone": name, "threshold": r["threshold"], "tta": True,
+                "training_config": r["config"],
+                "validation_balanced_accuracy": r["val"]["balanced_acc"],
+                "candidate_selection": "highest validation balanced accuracy after threshold tuning"}
         joblib.dump(ckpt, OUT / f"{name}.joblib")
         summary[name] = {"backbone": name, "img_size": r["img"], "threshold": r["threshold"],
+                         "training_config": r["config"],
+                         "candidate_selection": "highest validation balanced accuracy after threshold tuning",
                          "val": r["val"], "test": r["test"]}
     summary["ensemble"] = {"members": [r["name"] for r in top], "threshold": et,
+                           "member_training_configs": {r["name"]: r["config"] for r in top},
+                           "selection": "top three candidates by validation balanced accuracy after threshold tuning",
+                           "combination": "arithmetic mean of unsafe-class probabilities",
                            "val": ens_val, "test": ens_test}
     (OUT / "results.json").write_text(json.dumps(summary, indent=2, default=str))
     print(f"\nsaved -> {OUT}/results.json and per-backbone .joblib checkpoints")

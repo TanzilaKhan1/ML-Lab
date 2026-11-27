@@ -5,7 +5,7 @@ features with offline augmentation of the TRAIN split only.
 - Offline augmentation balances classes (safe x2, unsafe x6) -> ~braced 50/50
 - HOG (128x128 grayscale, 1764-dim) — identical to predictor preprocess
 - Pipeline: StandardScaler -> PCA(0.95) -> classifier
-- GridSearchCV (5-fold) hyper-parameter search; best refit
+- source-grouped StratifiedGroupKFold (5-fold) hyper-parameter search; best refit
 - Evaluated on val + test; saves predictor-compatible joblib pipelines
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (accuracy_score, classification_report,
                              confusion_matrix, matthews_corrcoef,
                              recall_score, roc_auc_score)
-from sklearn.model_selection import GridSearchCV
+from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold
 from sklearn.naive_bayes import GaussianNB
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -165,6 +165,8 @@ def main():
     # in-memory augmentation here to avoid a ~6k-sample SVM grid-search blow-up.
     print("extracting HOG (train already offline-augmented; val/test originals)...")
     Xtr, ytr = build_features(trp, trl, augment=False)
+    # Keep each offline-augmented variant with its original in every CV fold.
+    train_groups = [f"{p.parent.parent.name}/{du.source_stem(p.stem)}" for p in trp]
     Xva, yva = build_features(vap, val, augment=False)
     Xte, yte = build_features(tep, tel, augment=False)
     print(f"train feats: {Xtr.shape}  class balance: {dict(Counter(ytr.tolist()))}")
@@ -177,9 +179,10 @@ def main():
                  ("pca", PCA(n_components=0.95, random_state=SEED)),
                  (cfg["prefix"], cfg["estimator"])]
         pipe = Pipeline(steps)
-        search = GridSearchCV(pipe, cfg["grid"], cv=5, n_jobs=-1,
+        cv = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEED)
+        search = GridSearchCV(pipe, cfg["grid"], cv=cv, n_jobs=-1,
                               scoring="accuracy", verbose=0)
-        search.fit(Xtr, ytr)
+        search.fit(Xtr, ytr, groups=train_groups)
         model = search.best_estimator_
         print(f"best params: {search.best_params_}")
         print(f"CV acc: {search.best_score_:.4f}")
