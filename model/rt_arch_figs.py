@@ -1,8 +1,8 @@
 """Regenerate the three architecture flow diagrams used in the paper:
 
-  ML-Report/arch_svm.png     classical HOG pipeline (LogReg / SVM / Naive Bayes)
-  ML-Report/arch_cnn.png     scratch SmallCNN
-  ML-Report/arch_resnet.png  two-phase transfer-learning scheme (ResNet18 shown)
+  ML-Report/images/arch_svm.png     classical HOG pipeline (LogReg / SVM / Naive Bayes)
+  ML-Report/images/arch_cnn.png     scratch SmallCNN
+  ML-Report/images/arch_resnet.png  two-phase transfer-learning scheme (ResNet18 shown)
 
 All facts are taken from the actual training code so the figures stay faithful:
   - SmallCNN: 4 double-conv blocks (32/64/128/256) -> GAP(256) -> head with
@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, FancyArrowPatch
 
-OUT = Path(__file__).resolve().parent.parent / "ML-Report"
+OUT = Path(__file__).resolve().parent.parent / "ML-Report" / "images"
 
 # muted pastel palette shared with the fig01-fig12 assets
 BLUE   = "#d9e7fb"   # input / output

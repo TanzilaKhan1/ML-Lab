@@ -8,7 +8,7 @@ Theme: warm publication palette. All numbers come from `model/outputs_final/metr
 86.1%, unsafe-recall 94.7%, ROC-AUC 0.970. ResNet50 leads single-model
 accuracy at 92.4%.
 
-## Figures (`figures/`)
+## Figures (`images/figures/`)
 | File | What |
 |---|---|
 | fig01_dataset_overview.png | class balance, vehicle×class, split composition, augmentation growth |

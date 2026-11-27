@@ -32,7 +32,7 @@
 \DeclareMathOperator*{\argmax}{arg\,max}
 \DeclareMathOperator{\sgn}{sgn}
 
-\graphicspath{{./}{./figures/}{./tables/}}
+\graphicspath{{./}{images/}{images/figures/}{tables/}}
 
 \title{Detection of Unsafe Hanging Travel in Public Transport Using Machine Learning}
 
@@ -92,7 +92,7 @@ The dataset contains images of buses and legunas captured under real-world publi
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.98\linewidth,height=0.32\textheight,keepaspectratio]{figures/fig01_dataset_overview.png}
+    \includegraphics[width=0.98\linewidth,height=0.32\textheight,keepaspectratio]{images/figures/fig01_dataset_overview.png}
     \caption{Dataset overview: annotation-derived class balance, vehicle-wise class distribution across buses and legunas, stratified 70/15/15 split composition, and train-only augmentation growth from 365 originals to 2{,}730 training images.}
     \label{fig:eda}
 \end{figure}
@@ -119,18 +119,18 @@ Representative examples of the vehicle categories are shown in Figure~\ref{fig:l
 
 \begin{figure}[!htbp]
     \centering
-    \subfloat[Negative class.]{\includegraphics[width=0.4\linewidth]{leguna_negative.png}}
+    \subfloat[Negative class.]{\includegraphics[width=0.4\linewidth]{images/leguna_negative.png}}
     \hfill
-    \subfloat[Positive class.]{\includegraphics[width=0.4\linewidth]{leguna_positive.png}}
+    \subfloat[Positive class.]{\includegraphics[width=0.4\linewidth]{images/leguna_positive.png}}
     \caption{Representative leguna samples.}
     \label{fig:leguna_samples}
 \end{figure}
 
 \begin{figure}[!htbp]
     \centering
-    \subfloat[Negative class.]{\includegraphics[width=0.4\linewidth,height=0.533\linewidth]{bus_negative.png}}
+    \subfloat[Negative class.]{\includegraphics[width=0.4\linewidth,height=0.533\linewidth]{images/bus_negative.png}}
     \hfill
-    \subfloat[Positive class.]{\includegraphics[width=0.4\linewidth,height=0.533\linewidth]{bus_positive.png}}
+    \subfloat[Positive class.]{\includegraphics[width=0.4\linewidth,height=0.533\linewidth]{images/bus_positive.png}}
     \caption{Representative bus samples.}
     \label{fig:bus_samples}
 \end{figure}
@@ -143,9 +143,9 @@ Manual annotation assigned each retained image to one of two classes: negative f
 
 \begin{figure}[!htbp]
     \centering
-    \subfloat[Unsafe/risky annotation.]{\includegraphics[width=0.35\linewidth]{annotation_1.jpeg}}
+    \subfloat[Unsafe/risky annotation.]{\includegraphics[width=0.35\linewidth]{images/annotation_1.jpeg}}
     \hfill
-    \subfloat[Safe/normal annotation.]{\includegraphics[width=0.35\linewidth]{annotation_2.jpeg}}
+    \subfloat[Safe/normal annotation.]{\includegraphics[width=0.35\linewidth]{images/annotation_2.jpeg}}
     \caption{Representative annotation examples.}
     \label{fig:annotation_samples}
 \end{figure}
@@ -180,7 +180,7 @@ The complete retraining procedure is summarized below so that data preparation, 
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{arch_svm.png}
+    \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{images/arch_svm.png}
     \caption{Overview of the HOG-based classical machine-learning pipeline.}
     \label{fig:arch_svm}
 \end{figure}
@@ -225,14 +225,14 @@ The deep models process RGB images directly and learn spatial features from the 
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.90\linewidth,height=0.48\textheight,keepaspectratio]{arch_cnn.png}
+    \includegraphics[width=0.90\linewidth,height=0.48\textheight,keepaspectratio]{images/arch_cnn.png}
     \caption{Scratch CNN architecture used for image-level binary classification.}
     \label{fig:arch_cnn}
 \end{figure}
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.98\linewidth,height=0.45\textheight,keepaspectratio]{arch_resnet.png}
+    \includegraphics[width=0.98\linewidth,height=0.45\textheight,keepaspectratio]{images/arch_resnet.png}
     \caption{Two-phase transfer-learning scheme, illustrated with ResNet18. The ImageNet-pretrained backbone is frozen during head-only warm-up; after warm-up, all backbone parameters are unfrozen and fine-tuned with a lower learning rate than the new classifier head. ResNet50, EfficientNet-B0, and ConvNeXt-Tiny follow the same procedure at a $224\times224$ input resolution.}
     \label{fig:arch_resnet}
 \end{figure}
@@ -347,7 +347,7 @@ Naive Bayes & 0.734 & 0.734 & 0.737 & 0.718 & 0.732 & 0.727 & 0.866 & 0.884 & 0.
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.98\linewidth,height=0.34\textheight,keepaspectratio]{figures/fig02_model_comparison.png}
+    \includegraphics[width=0.98\linewidth,height=0.34\textheight,keepaspectratio]{images/figures/fig02_model_comparison.png}
     \caption{Held-out test comparison of accuracy, unsafe recall, unsafe $F_1$, and ROC-AUC across all nine reported models.}
     \label{fig:paper_model_comparison}
 \end{figure}
@@ -358,10 +358,10 @@ AUC values are reported in Table~\ref{tab:test_results}. Figure~\ref{fig:paper_r
 \begin{figure}[!htbp]
     \centering
     \subfloat[ROC curves.\label{fig:paper_roc_test}]{%
-        \includegraphics[width=0.49\linewidth]{figures/fig03_roc_test.png}}
+        \includegraphics[width=0.49\linewidth]{images/figures/fig03_roc_test.png}}
     \hfill
     \subfloat[Precision--recall curves.\label{fig:paper_pr_curves}]{%
-        \includegraphics[width=0.49\linewidth]{figures/fig04_pr_curves.png}}
+        \includegraphics[width=0.49\linewidth]{images/figures/fig04_pr_curves.png}}
     \caption{Receiver operating characteristic and precision--recall curves comparing all nine models on the held-out test set.}
     \label{fig:classwise_curve_analysis}
 \end{figure}
@@ -390,7 +390,7 @@ Max recall & 0.175 & 0.861 & 0.947 & 0.800 & 0.780 \\
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.98\linewidth,height=0.34\textheight,keepaspectratio]{figures/fig06_tradeoff.png}
+    \includegraphics[width=0.98\linewidth,height=0.34\textheight,keepaspectratio]{images/figures/fig06_tradeoff.png}
     \caption{Ensemble threshold behavior on the held-out test set: accuracy and unsafe recall against the decision threshold, with the operating points selected from validation predictions marked. Because the retrained dataset is near-balanced, the three points nearly coincide.}
     \label{fig:operating_analysis}
 \end{figure}
@@ -440,10 +440,10 @@ Naive Bayes & 0.832 & 0.168 & 0.810 & 0.190 & 0.734 & 0.266 & 0.737 \\
 \end{tabular}}
 \par\medskip
 \subfloat[Train, validation, and test error.\label{fig:generalization_error}]{%
-    \includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{figures/fig07_train_val_test_error.png}}
+    \includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{images/figures/fig07_train_val_test_error.png}}
 \par\smallskip
 \subfloat[Train-to-test generalization gap.\label{fig:generalization_gap}]{%
-    \includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{figures/fig08_generalization_gap.png}}
+    \includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{images/figures/fig08_generalization_gap.png}}
 \captionsetup{type=figure}
 \caption{Generalization behavior of all nine models after retraining.}
 \label{fig:generalization_analysis}
