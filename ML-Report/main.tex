@@ -36,24 +36,31 @@
 
 \graphicspath{{./}{images/}{images/figures/}{tables/}}
 
-\title{Detection of Unsafe Hanging Travel in Public Transport Using Machine Learning}
+\title{Detection of Unsafe Hanging Travel in Public Transport of Bangladesh Using Machine Learning}
 
-\author{Md. Aminul Kader Bulbul, Tazkia Malik, Tanzila Khan\\
-Taif Ahmed Turjo, Amio Rashid, Mahmud Hasan Walid\\
-Department of Computer Science and Engineering\\
-University of Dhaka\\
-Dhaka, Bangladesh}
+\author{%
+Md. Aminul Kader Bulbul, Tazkia Malik\\[-1pt]
+Tanzila Khan, Taif Ahmed Turjo\\[-1pt]
+Amio Rashid, Mahmud Hasan Walid\\[-1pt]
+Md. Sadeq Hossain, Muhammad Ibrahim\thanks{Corresponding author: \texttt{ibrahim313@du.ac.bd}}\\[2pt]
+\small Department of Computer Science and Engineering\\
+\small University of Dhaka, Dhaka, Bangladesh\\[2pt]
+\scriptsize \texttt{aminulkader@cse.du.ac.bd}\quad \texttt{tazkia-2021111183@cs.du.ac.bd}\\[-1pt]
+\scriptsize \texttt{tanzila-2021011201@cs.du.ac.bd}\quad \texttt{taifahmed-2021811221@cs.du.ac.bd}\\[-1pt]
+\scriptsize \texttt{amio-2021311235@cs.du.ac.bd}\quad \texttt{mahmudhasan-2021211227@cs.du.ac.bd}\\[-1pt]
+\scriptsize \texttt{mdsadekhossain-2021211191@cs.du.ac.bd}}
 \date{}
 
 \hypersetup{
-  pdftitle={Detection of Unsafe Hanging Travel in Public Transport Using Machine Learning},
-  pdfauthor={Md. Aminul Kader Bulbul, Tazkia Malik, Tanzila Khan, Taif Ahmed Turjo, Amio Rashid, Mahmud Hasan Walid},
+  pdftitle={Detection of Unsafe Hanging Travel in Public Transport of Bangladesh Using Machine Learning},
+  pdfauthor={Md. Aminul Kader Bulbul, Tazkia Malik, Tanzila Khan, Taif Ahmed Turjo, Amio Rashid, Mahmud Hasan Walid, Md. Sadeq Hossain, Muhammad Ibrahim},
   pdfsubject={Image-based binary classification of unsafe hanging travel in public transport},
   pdfkeywords={unsafe public transport, hanging travel, computer vision, image classification, Dhaka}
 }
 
 \begin{document}
 \maketitle
+\vspace{-1em}
 
 \begin{abstract}
 Unsafe door-hanging and overcrowded travel are persistent safety risks in Dhaka's public transport system, particularly in buses and legunas operating under high passenger demand. Existing intelligent transportation research has addressed vehicle detection, passenger counting, and general crowd analysis, but localized automated detection of unsafe hanging travel remains limited. This paper presents an image-based machine-learning framework for classifying public transport scenes into safe/normal and unsafe/risky conditions. A custom bus and leguna image dataset is prepared through cleaning, annotation, preprocessing, and augmentation. For classical machine-learning baselines, Histogram of Oriented Gradients (HOG) descriptors are combined with Logistic Regression, Gaussian Naive Bayes, and a Support Vector Machine (SVM) using a radial basis function kernel. Deep models including a CNN trained from scratch, ResNet18, EfficientNet-B0, ResNet50, ConvNeXt-Tiny, and an ensemble are also evaluated to compare learned visual features with handcrafted HOG representations. The retrained dataset contains 523 annotation-labeled images, and augmentation uses train-only augmentation that avoids augmentation leakage. On the untouched 79-image test set, the ResNet50--ConvNeXt ensemble reaches 94.7\% unsafe recall, 86.1\% accuracy, and 0.970 ROC-AUC at the balanced operating point, while ResNet50 attains the highest single-model accuracy of 92.4\%. Because this is intended for safety-oriented monitoring, the system is tuned to prioritize unsafe-class recall while retaining acceptable discrimination. The current run yields promising unsafe-hanging-travel classification performance, while the small test set limits the precision of the estimate.
@@ -157,10 +164,7 @@ The source images were EXIF-orientation-corrected, converted to RGB, resized so 
 
 During deep-model training, the online pipeline applies random-resized crop (scale 0.8--1.0, ratio 0.8--1.25), horizontal flip, $\pm10^\circ$ rotation, RandAugment (two operations, magnitude 7), ColorJitter (0.25, 0.25, 0.25, 0.05), tensor conversion, ImageNet normalization, and random erasing ($p=0.25$, scale 0.02--0.12). These online crops and erasing are applied to images that may already be offline augmented with random crops and coarse dropout. The transforms are not conditioned on annotation boxes, so they can remove or obscure the only unsafe passenger. The reported training pipeline therefore assumes label preservation without verifying that the unsafe cue remains visible in every transformed sample. Evaluation preprocessing uses resize to 1.15 times the model input followed by center crop and ImageNet normalization. Test-time augmentation averages the original and horizontally flipped evaluation predictions for deep models. Weighted random sampling and class-weighted cross-entropy or focal loss are training controls, not image transforms. These transformations simulate common roadside imaging variation, but their effect on cue visibility was not measured \cite{shorten2019augmentation}.
 
-All images were standardized before model-specific processing. The standardized preprocessing and model input settings are summarized in Table~\ref{tab:model_config}. The dataset is available through \href{https://data.mendeley.com/datasets/24n4zpdt69/1}{Mendeley Data}.
-
-\subsection{Ethical Considerations}
-The dataset is used only for academic safety-monitoring research. Images may contain privacy-sensitive visual information such as human faces, vehicle license plates, and location-related context. The classification task focuses on transport safety conditions rather than personal identity recognition; no face recognition, identity matching, or individual profiling is performed. Before any public release or operational deployment, privacy-preserving steps such as face and license-plate anonymization, removal of GPS or location metadata, consent and data-governance procedures, and compliance with relevant regulations would be required.
+All images were standardized before model-specific processing. The standardized preprocessing and model input settings are summarized in Table~\ref{tab:model_config}. The dataset is available through Mendeley Data (\url{https://data.mendeley.com/datasets/24n4zpdt69/1}).
 
 \section{Methodology}
 The proposed method is a binary image-classification pipeline for public transport safety assessment. The workflow consists of dataset preparation, preprocessing, feature extraction or model-specific input preparation, model training, and evaluation. HOG-based classical models receive handcrafted gradient features, while deep neural models learn directly from image tensors. Implementation settings are summarized in Table~\ref{tab:model_config}.
@@ -171,13 +175,13 @@ The pipeline begins with Dhaka bus and leguna image collection, followed by clea
 \subsection{Training and Inference Procedure}
 The complete retraining procedure is summarized below so that data preparation, model fitting, and deployment decisions are defined within the methodology.
 \begin{enumerate}
-    \item \textbf{Annotation-based labeling:} Begin with 523 labeled originals containing 272 safe and 251 unsafe images. Assign an image to the unsafe class when at least one annotation box is labeled \texttt{unsafe}; ignore license-plate boxes.
-    \item \textbf{Four-way stratification:} Split the originals 70/15/15 over vehicle type and class, preserving bus-safe, bus-unsafe, leguna-safe, and leguna-unsafe samples in validation and test partitions. The code does not perform scene-ID, event, or near-duplicate grouping, so this stratification alone does not establish independence at those levels.
-    \item \textbf{Train-only augmentation:} Apply offline augmentation only to the 365 training originals, avoiding augmentation leakage and producing 2,730 training images. Keep the 79-image validation and 79-image test partitions unaugmented.
-    \item \textbf{Model-specific preparation:} Extract standardized HOG features followed by PCA for classical models. Supply normalized RGB tensors to the scratch CNN and ImageNet-pretrained transfer-learning models.
-    \item \textbf{Model training:} Train Logistic Regression, Gaussian Naive Bayes, SVM, and the scratch CNN as baselines. For each pretrained backbone, train the new head alone for the configured warm-up, then unfreeze the entire backbone and continue fine-tuning with discriminative learning rates. Use weighted sampling and the configured weighted cross-entropy or focal loss.
-    \item \textbf{Validation and ensembling:} Select the balanced threshold by maximizing validation balanced accuracy on a fixed 0.005-spaced grid from 0.05 to 0.95, breaking ties by higher unsafe recall; select the high-recall threshold as the largest threshold on a 0.005-spaced grid that retains at least 95\% validation unsafe recall; and set the max-recall threshold to the minimum positive-class validation score. The evaluated ensemble is a fixed probability average of ResNet50 and ConvNeXt-Tiny; the test set was not used to form it. The held-out results do not establish that it is preferable to a single model.
-    \item \textbf{Test-time inference:} Apply horizontal-flip test-time augmentation to the deep models, average the resulting probabilities, select the configured operating threshold, and evaluate once on the untouched test set.
+    \item \textbf{Annotation-based labeling:} We begin with 523 labeled originals containing 272 safe and 251 unsafe images. We assign an image to the unsafe class when at least one annotation box is labeled \texttt{unsafe}, ignoring license-plate boxes.
+    \item \textbf{Four-way stratification:} We split the originals 70/15/15 over vehicle type and class, preserving bus-safe, bus-unsafe, leguna-safe, and leguna-unsafe samples in validation and test partitions. The code does not perform scene-ID, event, or near-duplicate grouping, so this stratification alone does not establish independence at those levels.
+    \item \textbf{Train-only augmentation:} We apply offline augmentation only to the 365 training originals, avoiding augmentation leakage and producing 2,730 training images. We keep the 79-image validation and 79-image test partitions unaugmented.
+    \item \textbf{Model-specific preparation:} We extract standardized HOG features followed by PCA for classical models. We supply normalized RGB tensors to the scratch CNN and ImageNet-pretrained transfer-learning models.
+    \item \textbf{Model training:} We train Logistic Regression, Gaussian Naive Bayes, SVM, and the scratch CNN as baselines. For each pretrained backbone, we train the new head alone for the configured warm-up, then unfreeze the entire backbone and continue fine-tuning with discriminative learning rates. We use weighted sampling and the configured weighted cross-entropy or focal loss.
+    \item \textbf{Validation and ensembling:} We select the balanced threshold by maximizing validation balanced accuracy on a fixed 0.005-spaced grid from 0.05 to 0.95, breaking ties by higher unsafe recall. We select the high-recall threshold as the largest grid threshold retaining at least 95\% validation unsafe recall, and set the max-recall threshold to the minimum positive-class validation score. We form the evaluated ensemble as a fixed probability average of ResNet50 and ConvNeXt-Tiny without using the test set. The held-out results do not establish that it is preferable to a single model.
+    \item \textbf{Test-time inference:} We apply horizontal-flip test-time augmentation to the deep models, average the resulting probabilities, select the configured operating threshold, and evaluate once on the untouched test set.
 \end{enumerate}
 
 \begin{figure}[!htbp]
@@ -304,7 +308,7 @@ so that $p_1$ is the estimated probability of the unsafe class.
 Neural models were trained with the AdamW optimizer, a decoupled weight-decay variant of Adam \cite{kingma2015adam}, under a cosine-annealing learning-rate schedule; the complete training configuration is listed in Table~\ref{tab:model_config}.
 
 \subsection{Evaluation Metrics}
-Model performance was assessed using accuracy, balanced accuracy, precision, recall, specificity, the $F_1$-score, the Matthews correlation coefficient (MCC), ROC-AUC, and PR-AUC. Since the two classes are approximately balanced, both ROC-AUC and PR-AUC are reported to provide a more complete view of classification performance. Particular attention is given to recall for the unsafe/risky class, as failing to identify an unsafe case carries greater practical concern. Let $TP$, $TN$, $FP$, and $FN$ denote the numbers of true positives, true negatives, false positives, and false negatives, respectively, where unsafe/risky hanging travel is treated as the positive class. The threshold-dependent evaluation metrics are defined as follows:
+We report accuracy, balanced accuracy, precision, unsafe-class recall, specificity, $F_1$, MCC, ROC-AUC, and PR-AUC. Let $TP$, $TN$, $FP$, and $FN$ denote true positives, true negatives, false positives, and false negatives, with unsafe/risky travel as the positive class.
 
 \begin{align}
 \mathrm{Accuracy} &= \frac{TP + TN}{TP + TN + FP + FN}, \label{eq:acc}\\[2pt]
@@ -314,7 +318,7 @@ Model performance was assessed using accuracy, balanced accuracy, precision, rec
 F_1 &= \frac{2\,\mathrm{Precision} \cdot \mathrm{Recall}}{\mathrm{Precision} + \mathrm{Recall}}
 = \frac{2\,TP}{2\,TP + FP + FN}. \label{eq:f1}
 \end{align}
-Recall (equivalently, sensitivity or the true positive rate) quantifies unsafe-class coverage, whereas specificity (the true negative rate) quantifies safe-class coverage. Because a single decision threshold can favor one class, balanced accuracy reports the unweighted mean of the two per-class recalls and is therefore insensitive to class prevalence,
+Balanced accuracy is the mean of unsafe recall and safe specificity:
 \begin{equation}
 \begin{split}
 \mathrm{Balanced\ Accuracy}
@@ -322,18 +326,18 @@ Recall (equivalently, sensitivity or the true positive rate) quantifies unsafe-c
 &= \frac{1}{2}\!\left(\frac{TP}{TP + FN} + \frac{TN}{TN + FP}\right). \label{eq:bacc}
 \end{split}
 \end{equation}
-The Matthews correlation coefficient (MCC) measures the correlation between the predicted and true binary labels. By incorporating all four entries of the confusion matrix, it produces a high score only when the classifier performs consistently well across both classes. This makes MCC a particularly informative single-value measure, especially when class distributions are imbalanced \cite{chicco2020mcc}:
+MCC summarizes agreement between predicted and true labels using all four confusion-matrix entries \cite{chicco2020mcc}:
 
 \begin{equation}
 \mathrm{MCC} = \frac{TP \cdot TN - FP \cdot FN}
 {\sqrt{(TP{+}FP)(TP{+}FN)(TN{+}FP)(TN{+}FN)}}. \label{eq:mcc}
 \end{equation}
-The coefficient ranges from $-1$ to $+1$. A value of $+1$ represents perfect agreement between predictions and true labels, $0$ indicates no correlation, and $-1$ reflects complete disagreement. When the denominator is undefined because one of its factors is zero, the coefficient is conventionally assigned a value of $0$. In addition to these threshold-dependent measures, two threshold-independent metrics are used to assess ranking performance across all possible decision thresholds. ROC-AUC measures the area under the receiver operating characteristic curve, which plots the true positive rate against the false positive rate. It can also be interpreted as the probability that the model assigns a higher score to a randomly selected unsafe image than to a randomly selected safe image. PR-AUC, reported as average precision, summarizes the relationship between precision and recall across different classification thresholds.
+MCC ranges from $-1$ (complete disagreement) through $0$ (no correlation) to $+1$ (perfect agreement); we assign $0$ when its denominator is undefined. ROC-AUC summarizes the true-positive/false-positive trade-off across thresholds, while PR-AUC (average precision) summarizes precision versus recall.
 
 \begin{equation}
 \mathrm{AP} = \sum_{n} \left(R_n - R_{n-1}\right) P_n, \label{eq:ap}
 \end{equation}
-where $P_n$ and $R_n$ are the precision and recall at the $n$-th threshold; its no-skill baseline equals the unsafe-class prevalence, which makes it informative for the safety-critical positive class. Because missed unsafe cases have direct safety implications, unsafe-class recall is emphasized alongside overall accuracy, MCC, and AUC. Given the small test set, uncertainty is reported as 95\% Wilson score intervals, and pairwise differences between the strongest models are assessed with McNemar's exact test. For the ensemble, unsafe recall is $36/38=94.7\%$, with a 95\% Wilson interval of $[82.7\%,98.5\%]$.
+Here, $P_n$ and $R_n$ are precision and recall at threshold $n$; the no-skill PR-AUC baseline equals unsafe-class prevalence. We emphasize unsafe recall and report 95\% Wilson intervals and McNemar's exact tests given the small test set. Ensemble unsafe recall is $36/38=94.7\%$ (95\% Wilson interval: $[82.7\%,98.5\%]$).
 
 
 \section{Results}
@@ -453,13 +457,16 @@ This paper developed a computer-vision and machine-learning pipeline for detecti
 The updated result set compares classical models (Logistic Regression, Gaussian Naive Bayes, and SVM with an RBF kernel) with deep models (a CNN trained from scratch, ResNet18, EfficientNet-B0, ResNet50, ConvNeXt-Tiny, and their reported ensemble). On the untouched test set, the ResNet50--ConvNeXt ensemble reaches 86.1\% accuracy, 94.7\% unsafe recall, and 0.970 ROC-AUC; ResNet50 reaches 92.4\% accuracy, 92.1\% unsafe recall, and 0.967 ROC-AUC. The ensemble detects one additional unsafe test case but produces six more false positives. These results do not establish an ensemble benefit or justify a deployment preference. At the reported threshold settings, all three ensemble operating points yield the same rounded test metrics; this is an empirical property of this test set, not evidence that the validation recall targets were identical.
 
 
-As a practical outcome of this work, we developed an online platform that classifies public-transport images as safe/normal or unsafe/risky. The project resources are publicly accessible through the \href{https://github.com/TanzilaKhan1/Detection-of-Hanging-Passengers/}{source-code repository}, \href{https://data.mendeley.com/datasets/24n4zpdt69/1}{Mendeley Data}, and the \href{https://ml-predictor-app.streamlit.app/}{deployed web platform}.
+As a practical outcome of this work, we developed an online platform that classifies public-transport images as safe/normal or unsafe/risky. The project resources are publicly accessible through the source-code repository (\url{https://github.com/TanzilaKhan1/Detection-of-Hanging-Passengers/}), Mendeley Data (\url{https://data.mendeley.com/datasets/24n4zpdt69/1}), and the deployed web platform (\url{https://ml-predictor-app.streamlit.app/}).
 
 
 Future work should focus on collecting a larger localized dataset, improving recall for unsafe hanging travel, evaluating the system on real-time video streams, and designing privacy-aware deployment procedures. Detection-based models such as YOLO \cite{redmon2016yolo} should also be tested to localize hanging passengers rather than only classify whole images. License-plate recognition could be incorporated in future work to identify vehicles after an unsafe condition has been detected.
 
 \section*{AI Usage Declaration}
 Generative AI tools were used to assist in drafting and revising manuscript prose, including wording, grammar, clarity, organization, and incorporation of reviewer feedback. The authors reviewed and edited the AI-assisted text and take responsibility for the final manuscript.
+
+\section{Ethical Considerations}
+The dataset is used only for academic safety-monitoring research. Images may contain privacy-sensitive visual information such as human faces, vehicle license plates, and location-related context. The classification task focuses on transport safety conditions rather than personal identity recognition; no face recognition, identity matching, or individual profiling is performed. Before any public release or operational deployment, privacy-preserving steps such as face and license-plate anonymization, removal of GPS or location metadata, consent and data-governance procedures, and compliance with relevant regulations would be required.
 
 \FloatBarrier
 \begin{thebibliography}{99}
