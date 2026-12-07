@@ -39,21 +39,21 @@
 \title{Detection of Unsafe Hanging Travel in Public Transport of Bangladesh Using Machine Learning}
 
 \author{%
-Md. Aminul Kader Bulbul, Tazkia Malik\\[-1pt]
-Tanzila Khan, Taif Ahmed Turjo\\[-1pt]
-Amio Rashid, Mahmud Hasan Walid\\[-1pt]
-Md. Sadeq Hossain, Muhammad Ibrahim\thanks{Corresponding author: \texttt{ibrahim313@du.ac.bd}}\\[2pt]
+Tazkia Malik, Md. Sadek Hossain\\[-1pt]
+Tanzila Khan, Amio Rashid\\[-1pt]
+Taif Ahmed Turjo, Mahmud Hasan Walid\\[-1pt]
+Muhammad Ibrahim\thanks{Corresponding author: \texttt{ibrahim313@du.ac.bd}}, Md. Aminul Kader Bulbul\\[2pt]
 \small Department of Computer Science and Engineering\\
 \small University of Dhaka, Dhaka, Bangladesh\\[2pt]
-\scriptsize \texttt{aminulkader@cse.du.ac.bd}\quad \texttt{tazkia-2021111183@cs.du.ac.bd}\\[-1pt]
-\scriptsize \texttt{tanzila-2021011201@cs.du.ac.bd}\quad \texttt{taifahmed-2021811221@cs.du.ac.bd}\\[-1pt]
-\scriptsize \texttt{amio-2021311235@cs.du.ac.bd}\quad \texttt{mahmudhasan-2021211227@cs.du.ac.bd}\\[-1pt]
-\scriptsize \texttt{mdsadekhossain-2021211191@cs.du.ac.bd}}
+\scriptsize \texttt{tazkia-2021111183@cs.du.ac.bd}\quad \texttt{mdsadekhossain-2021211191@cs.du.ac.bd}\\[-1pt]
+\scriptsize \texttt{tanzila-2021011201@cs.du.ac.bd}\quad \texttt{amio-2021311235@cs.du.ac.bd}\\[-1pt]
+\scriptsize \texttt{taifahmed-2021811221@cs.du.ac.bd}\quad \texttt{mahmudhasan-2021211227@cs.du.ac.bd}\\[-1pt]
+\scriptsize \texttt{aminulkader@cse.du.ac.bd}}
 \date{}
 
 \hypersetup{
   pdftitle={Detection of Unsafe Hanging Travel in Public Transport of Bangladesh Using Machine Learning},
-  pdfauthor={Md. Aminul Kader Bulbul, Tazkia Malik, Tanzila Khan, Taif Ahmed Turjo, Amio Rashid, Mahmud Hasan Walid, Md. Sadeq Hossain, Muhammad Ibrahim},
+  pdfauthor={Tazkia Malik, Md. Sadek Hossain, Tanzila Khan, Amio Rashid, Taif Ahmed Turjo, Mahmud Hasan Walid, Muhammad Ibrahim, Md. Aminul Kader Bulbul},
   pdfsubject={Image-based binary classification of unsafe hanging travel in public transport},
   pdfkeywords={unsafe public transport, hanging travel, computer vision, image classification, Dhaka}
 }
@@ -63,11 +63,11 @@ Md. Sadeq Hossain, Muhammad Ibrahim\thanks{Corresponding author: \texttt{ibrahim
 \vspace{-1em}
 
 \begin{abstract}
-Unsafe door-hanging and overcrowded travel are persistent safety risks in Dhaka's public transport system, particularly in buses and legunas operating under high passenger demand. Existing intelligent transportation research has addressed vehicle detection, passenger counting, and general crowd analysis, but localized automated detection of unsafe hanging travel remains limited. This paper presents an image-based machine-learning framework for classifying public transport scenes into safe/normal and unsafe/risky conditions. A custom bus and leguna image dataset is prepared through cleaning, annotation, preprocessing, and augmentation. For classical machine-learning baselines, Histogram of Oriented Gradients (HOG) descriptors are combined with Logistic Regression, Gaussian Naive Bayes, and a Support Vector Machine (SVM) using a radial basis function kernel. Deep models including a CNN trained from scratch, ResNet18, EfficientNet-B0, ResNet50, ConvNeXt-Tiny, and an ensemble are also evaluated to compare learned visual features with handcrafted HOG representations. The retrained dataset contains 523 annotation-labeled images, and augmentation uses train-only augmentation that avoids augmentation leakage. On the untouched 79-image test set, the ResNet50--ConvNeXt ensemble reaches 94.7\% unsafe recall, 86.1\% accuracy, and 0.970 ROC-AUC at the balanced operating point, while ResNet50 attains the highest single-model accuracy of 92.4\%. Because this is intended for safety-oriented monitoring, the system is tuned to prioritize unsafe-class recall while retaining acceptable discrimination. The current run yields promising unsafe-hanging-travel classification performance, while the small test set limits the precision of the estimate.
-\end{abstract}
+Unsafe door-hanging and overcrowding are persistent safety risks on buses and legunas in Dhaka. Existing computer vision research covers vehicle detection, passenger counting, and crowd analysis, with limited attention to unsafe door-hanging in this setting. We use 523 annotated images of buses and legunas to compare nine binary classifiers for unsafe hanging travel. The classical baselines combine Histogram of Oriented Gradients (HOG) features with logistic regression, Gaussian naive Bayes, or a support vector machine with a radial basis function kernel. The deep models include a CNN trained from scratch, ResNet18, EfficientNet-B0, ResNet50, ConvNeXt-Tiny, and a ResNet50--ConvNeXt-Tiny ensemble. We limited offline augmentation to the training split and selected decision thresholds on the validation set. At its balanced operating point, the ensemble achieved 94.7\% unsafe-class recall, 86.1\% accuracy, and 0.970 ROC-AUC on the held-out 79-image test set. ResNet50 achieved the highest accuracy (92.4\%), and EfficientNet-B0 achieved the highest unsafe-class recall (97.4\%) and ROC-AUC (0.979). The small test set limits the precision of these estimates.
 
-\noindent\textbf{Keywords:}
-Unsafe public transport, computer vision, image classification, Histogram of Oriented Gradients, support vector machine, convolutional neural network, intelligent transportation system.
+\smallskip
+\noindent\textbf{Keywords}\enspace Unsafe public transport, computer vision, image classification, Histogram of Oriented Gradients, support vector machine, convolutional neural network, intelligent transportation system.
+\end{abstract}
 
 \section{Introduction}
 Public transport in Dhaka carries a large share of daily urban mobility, but high passenger demand, limited vehicle capacity, and inconsistent enforcement often create unsafe conditions. A common visible hazard is door-hanging travel, where passengers ride from the doorway or exterior boundary of buses and legunas, increasing exposure to falls, collisions, and roadside obstacles.
@@ -137,9 +137,13 @@ Representative examples of the vehicle categories are shown in Figure~\ref{fig:l
 
 \begin{figure}[!htbp]
     \centering
-    \subfloat[Negative class.]{\includegraphics[width=0.4\linewidth,height=0.533\linewidth]{images/bus_negative.png}}
+    \subfloat[Negative class.]{%
+        \makebox[0.4\linewidth]{%
+            \includegraphics[width=0.4\linewidth,height=0.533\linewidth,keepaspectratio]{images/bus_negative.png}}}
     \hfill
-    \subfloat[Positive class.]{\includegraphics[width=0.4\linewidth,height=0.533\linewidth]{images/bus_positive.png}}
+    \subfloat[Positive class.]{%
+        \makebox[0.4\linewidth]{%
+            \includegraphics[width=0.4\linewidth,height=0.533\linewidth,keepaspectratio]{images/bus_positive.png}}}
     \caption{Representative bus samples.}
     \label{fig:bus_samples}
 \end{figure}
@@ -170,7 +174,7 @@ All images were standardized before model-specific processing. The standardized 
 The proposed method is a binary image-classification pipeline for public transport safety assessment. The workflow consists of dataset preparation, preprocessing, feature extraction or model-specific input preparation, model training, and evaluation. HOG-based classical models receive handcrafted gradient features, while deep neural models learn directly from image tensors. Implementation settings are summarized in Table~\ref{tab:model_config}.
 
 \subsection{Pipeline Overview}
-The pipeline begins with Dhaka bus and leguna image collection, followed by cleaning, annotation, augmentation, and standardization. Classical machine-learning models use HOG feature vectors extracted from grayscale inputs, whereas CNN and transfer-learning models receive RGB tensors. All models are evaluated on the same held-out split using standard classification metrics. Because HOG uses grayscale $128\times128$ images, the scratch CNN uses RGB $128\times128$, and transfer models use RGB $224\times224$, this is a comparison of complete pipelines rather than a controlled comparison of feature representations.
+We cleaned, annotated, and standardized the collected bus and leguna images, then split them into training, validation, and test sets. Offline augmentation was limited to the training split. Classical machine-learning models use HOG feature vectors extracted from grayscale inputs, whereas CNN and transfer-learning models receive RGB tensors. All models are evaluated on the same held-out split using standard classification metrics. Because HOG uses grayscale $128\times128$ images, the scratch CNN uses RGB $128\times128$, and transfer models use RGB $224\times224$, this is a comparison of complete pipelines rather than a controlled comparison of feature representations.
 
 \subsection{Training and Inference Procedure}
 The complete retraining procedure is summarized below so that data preparation, model fitting, and deployment decisions are defined within the methodology.
